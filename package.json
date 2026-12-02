@@ -55,7 +55,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "drizzle-kit": "0.31.11",
     "esbuild": "0.28.2",
-    "eslint": "^9",
+    "eslint": "^10",
     "eslint-config-next": "16.4.6",
     "fake-indexeddb": "6.2.7",
     "firebase-tools": "15.37.0",
