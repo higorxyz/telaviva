@@ -60,7 +60,7 @@
     "fake-indexeddb": "6.2.7",
     "firebase-tools": "15.37.0",
     "jsdom": "^29.1.1",
-    "msw": "^3.0.7",
+    "msw": "^3.0.8",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.5",
