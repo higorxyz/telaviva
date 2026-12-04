@@ -11,14 +11,25 @@ async function load(siteUrl?: string) {
   return (await import('./robots')).default();
 }
 
+type Rule = { userAgent: string; allow?: string; disallow: string | string[] };
+const rules = async () => (await load()).rules as Rule[];
+
 describe('robots', () => {
-  it('lets every crawler in except the API and service-worker paths', async () => {
-    const robots = await load();
-    expect(robots.rules).toEqual({ userAgent: '*', allow: '/', disallow: ['/api/', '/serwist/'] });
+  it('lets every other crawler in except the API and service-worker paths', async () => {
+    expect((await rules()).find((rule) => rule.userAgent === '*')).toEqual({
+      userAgent: '*',
+      allow: '/',
+      disallow: ['/api/', '/serwist/'],
+    });
+  });
+
+  it('blocks GPTBot from the whole site', async () => {
+    // GPTBot (OpenAI) crawled ~25k title pages in a day, each one rendered and cached on demand.
+    expect((await rules()).find((rule) => rule.userAgent === 'GPTBot')).toEqual({ userAgent: 'GPTBot', disallow: '/' });
   });
 
   it('leaves the account and sign-in pages crawlable, so their noindex is seen', async () => {
-    const { disallow } = (await load()).rules as { disallow: string[] };
+    const { disallow } = (await rules()).find((rule) => rule.userAgent === '*') as { disallow: string[] };
     expect(disallow).not.toContain('/conta');
     expect(disallow).not.toContain('/entrar');
   });
