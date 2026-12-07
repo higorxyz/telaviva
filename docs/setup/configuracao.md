@@ -14,7 +14,8 @@ Os nomes de menus e botões do Firebase e do Google Cloud mudam conforme o idiom
 Hosts do site usados neste guia:
 
 - produção: `telaviva.vercel.app`
-- preview da branch v2: `telaviva-git-v2-higorxyz-projects.vercel.app`
+- preview de uma branch: `telaviva-git-<branch>-higorxyz-projects.vercel.app` (sem login, a não ser que a seção 4.2 seja
+  feita para ela)
 - local: `localhost:3000`
 
 ## 0. Conferir as variáveis: `npm run env:check`
@@ -85,9 +86,7 @@ política atual não libera (`src/lib/security-headers.ts`).
 ### 2.3 Domínios autorizados
 
 1. **Authentication** → aba **Configurações** → procure por **Domínios autorizados** → **Adicionar domínio**.
-2. Adicione, um por vez:
-   - `telaviva.vercel.app`
-   - `telaviva-git-v2-higorxyz-projects.vercel.app`
+2. Adicione `telaviva.vercel.app`. Para testar o login num preview, adicione também o host dele (seção 4.2).
 3. `localhost` já vem na lista; não precisa adicionar.
 4. Esses domínios também valem para o link do e-mail de confirmação: ele leva de volta a `/conta` no mesmo endereço em
    que a pessoa criou a conta.
@@ -133,10 +132,9 @@ Nos hosts da Vercel, como `authDomain` é o host do próprio site, o navegador e
 2. No menu, procure por **Credenciais** (em **APIs e serviços**). Em "IDs do cliente OAuth 2.0", procure por **Web client
    (auto created by Google Service)**, o cliente criado automaticamente pelo Firebase, e abra-o. Se ele não aparecer,
    volte ao passo 2.2 e ative o provedor Google no Firebase primeiro: é isso que cria o cliente.
-3. Em **URIs de redirecionamento autorizados** (procure por esse título), adicione, **obrigatoriamente um para cada
-   host do site**:
-   - `https://telaviva.vercel.app/__/auth/handler`
-   - `https://telaviva-git-v2-higorxyz-projects.vercel.app/__/auth/handler`
+3. Em **URIs de redirecionamento autorizados** (procure por esse título), adicione
+   `https://telaviva.vercel.app/__/auth/handler`. É **obrigatório um para cada host com login**: para testar o login
+   num preview, adicione também `https://<host-do-preview>/__/auth/handler` (seção 4.2).
 4. Mantenha o que já existe (`https://<ID-DO-PROJETO>.firebaseapp.com/__/auth/handler`) e clique em **Salvar**. A
    alteração pode levar alguns minutos para valer.
 
@@ -179,16 +177,26 @@ Marque só **Production**.
 Nunca defina na Vercel `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST` nem
 `DATABASE_DRIVER=pglite`: são só para a máquina local, e o servidor os recusa.
 
-### 4.2 Preview (branch v2)
+### 4.2 Preview (login opcional)
 
-Marque só **Preview**, escolha **Select a custom Preview branch** e informe `v2`: assim as variáveis valem só para a
-branch `v2`, cujo host é o do `AUTH_DOMAIN` abaixo. Outras URLs de preview (de outras branches ou de deploys avulsos) não
-terão login. Os valores são os da produção, menos:
+Por padrão, os previews abrem **sem login**: o catálogo, a busca e a lista de visitante funcionam, e a entrada na conta
+fica desligada. As variáveis do Firebase de Preview foram criadas só para a branch `v2`, usada no lançamento e apagada
+depois, então nenhuma branch atual as recebe.
 
-| Variável                           | Valor                                                         |
-| ---------------------------------- | ------------------------------------------------------------- |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | `telaviva-git-v2-higorxyz-projects.vercel.app`                |
-| `NEXT_PUBLIC_SITE_URL`             | opcional: sem ela, os links canônicos apontam para a produção |
+Para testar o login no preview de uma branch:
+
+1. Crie as variáveis do Firebase marcando só **Preview**, escolha **Select a custom Preview branch** e informe a branch.
+   O `AUTH_DOMAIN` precisa ser o host do preview dessa branch, então elas valem só para ela. Os valores são os da
+   produção, menos:
+
+   | Variável                           | Valor                                                         |
+   | ---------------------------------- | ------------------------------------------------------------- |
+   | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | `telaviva-git-<branch>-higorxyz-projects.vercel.app`          |
+   | `NEXT_PUBLIC_SITE_URL`             | opcional: sem ela, os links canônicos apontam para a produção |
+
+2. Adicione o host do preview nos domínios autorizados do Firebase (passo 2.3) e a URI
+   `https://<host-do-preview>/__/auth/handler` no Google Cloud (passo 2.6).
+3. Faça um novo deploy da branch. O banco do preview é um branch próprio do Neon (seção 3).
 
 ### 4.3 Notas
 
