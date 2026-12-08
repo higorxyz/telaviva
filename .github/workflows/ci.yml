@@ -23,6 +23,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Vercel's functions load server dependencies with require() and refuse ES modules there, unlike Node 24
+      # here: this is the only step that would fail on such a dependency (scripts/check-server-deps.mjs).
+      - name: Server dependencies load as on Vercel
+        run: npm run check:server-deps
+
       - name: Run lint
         run: npm run lint
 
