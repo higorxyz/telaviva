@@ -24,6 +24,11 @@ updates:
       - dependency-name: "@types/node"
         update-types:
           - version-update:semver-major
+      # firebase-admin 14 pulls jwks-rsa 4, which require()s the ES-module-only jose 6: Vercel's functions refuse it
+      # and every sign-in check answered 500 (December 2026). Lift this once `npm run check:server-deps` passes on 14.
+      - dependency-name: "firebase-admin"
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: "/"
